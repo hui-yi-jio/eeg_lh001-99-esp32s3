@@ -1,0 +1,20 @@
+Command: /home/hui/.espressif/python_env/idf6.2_py3.14_env/bin/python /home/hui/git/esp-idf/tools/idf_monitor.py -p /dev/ttyACM0 -b 115200 --toolchain-prefix xtensa-esp32s3-elf- --target esp32s3 --revision 0 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/eeg.elf /home/hui/MFwork/eeg/project/esp32s3/eeg/build/bootloader/bootloader.elf -m /home/hui/.espressif/python_env/idf6.2_py3.14_env/bin/python /home/hui/git/esp-idf/tools/idf.py -C /home/hui/MFwork/eeg/project/esp32s3/eeg -B /home/hui/MFwork/eeg/project/esp32s3/eeg/build
+[33m--- esp-idf-monitor 1.11.0 on /dev/ttyACM0 115200[0m
+[33m--- Quit: Ctrl+] | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H[0m
+--- 0x403c8700: [33m_stext[0m at [32m??[0m:[1;31m?[0m
+--- 0x403c8924: [33mcall_start_cpu0[0m at [32m/home/hui/git/esp-idf/components/bootloader/subproject/main/bootloader_start.c[0m:[1;31m27[0m
+--- 0x4200cb9a: [33mtask_wdt_timeout_handling[0m at [32m/home/hui/git/esp-idf/components/esp_system/task_wdt/task_wdt.c[0m:[1;31m481[0m
+--- 0x4200cfc8: [33mtask_wdt_isr[0m at [32m/home/hui/git/esp-idf/components/esp_system/task_wdt/task_wdt.c[0m:[1;31m561[0m
+--- 0x403773a9: [33m_xt_lowint1[0m at [32m/home/hui/git/esp-idf/components/xtensa/xtensa_vectors.S[0m:[1;31m1262[0m
+--- 0x42008909: [33muart_tx_char[0m at [32m/home/hui/git/esp-idf/components/esp_driver_uart/src/uart_vfs.c[0m:[1;31m189[0m
+--- 0x4200907d: [33muart_write[0m at [32m/home/hui/git/esp-idf/components/esp_driver_uart/src/uart_vfs.c[0m:[1;31m246[0m
+--- 0x42001666: [33mconsole_write[0m at [32m/home/hui/git/esp-idf/components/esp_stdio/stdio_vfs.c[0m:[1;31m175[0m
+--- 0x4200ab2d: [33mesp_vfs_write[0m at [32m/home/hui/git/esp-idf/components/vfs/vfs_calls.c[0m:[1;31m74[0m
+--- 0x4200842a: [33mwrite[0m at [32m/home/hui/git/esp-idf/components/esp_libc/src/syscalls.c[0m:[1;31m51[0m
+--- 0x420109f5: [33m__bufio_flush_locked[0m at [32m??[0m:[1;31m?[0m
+--- 0x4200eb92: [33m__bufio_put[0m at [32m??[0m:[1;31m?[0m
+--- 0x4200ed95: [33mputs[0m at [32m??[0m:[1;31m?[0m
+--- 0x4200afca: [33mapp_main[0m at [32m/home/hui/MFwork/eeg/project/esp32s3/eeg/main/eeg.c[0m:[1;31m6[0m
+--- 0x42007c37: [33mmain_task[0m at [32m/home/hui/git/esp-idf/components/freertos/app_startup.c[0m:[1;31m154[0m
+--- 0x42012da6: [33mvPortTaskWrapper[0m at [32m/home/hui/git/esp-idf/components/freertos/FreeRTOS-Kernel/portable/xtensa/port.c[0m:[1;31m153[0m
+
