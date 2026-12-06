@@ -58,7 +58,6 @@ static void lh001_set_channel(u8 ch) {
 	spi_byte(0x00);                 // 1 register
 	spi_byte((ch << 4) | 0x08);     // NSEL=AINx, PSEL=RLDIN
 	gpio_set_level(CS, 1);
-	esp_rom_delay_us(5);
 }
 
 static void IRAM_ATTR gpio_isr_handler(void *arg)
@@ -72,21 +71,27 @@ void gpio_print_task(void *arg)
 	u32 io_num;
 	u32 seq = 0;
 	adc_udp_pkt_t pkt;
+	u8 settle = 0;
 	u8 ch = 0;
 	xQueueReset(gpio_evt_queue);
 	while (1) {
 		if (xQueueReceive(gpio_evt_queue, &io_num, portMAX_DELAY)) {
 			i32 raw[2];
 			float val;
-			ch = (ch + 1) & 0x07;
-			//lh001_set_channel(ch);
+			settle++;
+			if(settle < 3) continue;
+			settle = 0;
 			lh001_read(&raw[0], &raw[1]);
 			pkt.seq = ++seq;
 			pkt.raw = raw[0];
 			val = raw[0];
 			val *= 0x1p-23;
 			pkt.val = val;
-			printf("%d,%ld\n", ch,(long)raw[0]);
+			if(ch == 0)
+			printf("%ld\n", (long)raw[0]);
+			//printf("%d,%ld\n", ch,(long)raw[0]);
+			ch = (ch + 1) & 0x07;
+			lh001_set_channel(ch);
 			//printf("%ld,%ld\n", (long)raw[0], (long)raw[1]);
 	//		////wifi_udp_send(&pkt, sizeof(pkt));
 		}
@@ -150,7 +155,7 @@ void lh001_init(){
 	0x5E, 0x00, 0x86,
 	0x56, 0x00, 0x01,
 
-        0x41, 0x00, 0x00,                               
+        0x41, 0x00, 0x05,                               
         0x47, 0x00, 0x05,                               
         0x4A, 0x05, 0x12, 0x08, 0x03, 0x08, 0x00, 0x07, 
         0x54, 0x04, 0x00, 0x00, 0x01, 0x05, 0x01,       
