@@ -4,7 +4,6 @@
 #include "wifi.h"
 #include "driver/spi_master.h"
 #include "driver/gpio.h"
-
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 #define START 9
@@ -13,7 +12,6 @@
 #define SCLK  12
 #define PMOSI 13
 #define CS    14
-#define LH001_FRAM_BYTE 12 //2*6
 static spi_device_handle_t spi_handle;
 static QueueHandle_t gpio_evt_queue = NULL;
 static u8 *dma_tx_buf = NULL;
@@ -23,18 +21,6 @@ typedef struct __attribute__((packed)) {
 	i32 raw;
 	float val;
 } adc_udp_pkt_t;
-
-static void spi_1byte(){
-	spi_transaction_ext_t t = {
-	    .base = {
-	        .flags = SPI_TRANS_VARIABLE_CMD,
-	        .length = 0, // 数据阶段设为 0 bit
-		.cmd = 0,        // 要发送的 1 bit 数据（0 或 1）
-	    },
-	    .command_bits = 1, // 命令阶段发 1 bit
-	};
-	spi_device_transmit(spi_handle, (spi_transaction_t *)&t);
-}
 
 static u8 spi_byte(u8 tx){
 	u8 rx = 0;
@@ -47,61 +33,38 @@ static u8 spi_byte(u8 tx){
 	return rx;
 }
 
-static void spi_49bit(u8 rx[7]){
-	u8 tx[7] = {0};
+static i32 sign24(u32 v) {
+	if (v & 0x800000u) v |= 0xFF000000u;
+	return (i32)v;
+}
+static void lh001_read(i32 *a, i32 *b) {
+	u8 tx[7] = {0x12, 0, 0, 0, 0, 0, 0};
+	u8 rx[7] = {0};
 	spi_transaction_t t ={
-		.length = 48,
-		.rxlength = 48, 
+		.length = 56,
+		.rxlength = 56,
 		.tx_buffer = tx,
 		.rx_buffer = rx,
 	};
+	gpio_set_level(CS, 0);
 	spi_device_polling_transmit(spi_handle, &t);
+	gpio_set_level(CS, 1);
+	*a = sign24(((u32)rx[1] << 16) | ((u32)rx[2] << 8) | rx[3]);
+	*b = sign24(((u32)rx[4] << 16) | ((u32)rx[5] << 8) | rx[6]);
+}
+static void lh001_set_channel(u8 ch) {
+	gpio_set_level(CS, 0);
+	spi_byte(0x4B);                 // WREG ADCCHCON
+	spi_byte(0x00);                 // 1 register
+	spi_byte((ch << 4) | 0x08);     // NSEL=AINx, PSEL=RLDIN
+	gpio_set_level(CS, 1);
+	esp_rom_delay_us(5);
 }
 
-static i32 lh001_read(){//i32 chip[2]){
-	i32 v = spi_byte(0) << 24;
-	v = v>>8 | spi_byte(0) << 8;
-	v |= spi_byte(0);
-	spi_1byte();
-	spi_byte(0);
-	spi_byte(0);
-	spi_byte(0);
-	return v;
-	//spi_byte(0);
-	//spi_byte(0);
-	//spi_byte(0);
-	//u8 rx[7] = {0};
-	//spi_49bit(rx);
-	//for (u8 bit = 0; bit < 24; bit++){
-	//	u8 b = (rx[bit >> 3] >> (7 - (bit & 0x07))) & 0x01;
-	//	chip[0] = (chip[0] << 1) | b;
-	//}
-	//for (u8 bit = 24; bit < 48; bit++){
-	//	u8 b = (rx[bit >> 3] >> (7 - (bit & 0x07))) & 0x01;
-	//	chip[1] = (chip[1] << 1) | b;
-	//}
-	//chip[0] = chip[0] & 0x800000? chip[0] - 0x10000000 : chip[0];
-	//chip[1] = chip[1] & 0x800000? chip[1] - 0x10000000 : chip[1];
-}
-static volatile uint32_t drdy_count = 0;
 static void IRAM_ATTR gpio_isr_handler(void *arg)
 {
     u32 gpio_num = (u32)arg;
-    drdy_count++;
     xQueueSendFromISR(gpio_evt_queue, &gpio_num, NULL);
-}
-
-void gpio_isr_task(void *arg){
-    uint32_t last_count = 0;
-    while (1) {
-        vTaskDelay(pdMS_TO_TICKS(1000));
-        uint32_t now = drdy_count;
-        printf("DRDY count: %lu, delta: %lu, GPIO level: %d\n",
-               (unsigned long)now,
-               (unsigned long)(now - last_count),
-               gpio_get_level(DRDY));
-        last_count = now;
-    }
 }
 
 void gpio_print_task(void *arg)
@@ -109,27 +72,24 @@ void gpio_print_task(void *arg)
 	u32 io_num;
 	u32 seq = 0;
 	adc_udp_pkt_t pkt;
+	u8 ch = 0;
+	xQueueReset(gpio_evt_queue);
 	while (1) {
 		if (xQueueReceive(gpio_evt_queue, &io_num, portMAX_DELAY)) {
-			printf("hello");
-			i32 raw;
+			i32 raw[2];
 			float val;
-			raw = lh001_read();
+			ch = (ch + 1) & 0x07;
+			//lh001_set_channel(ch);
+			lh001_read(&raw[0], &raw[1]);
 			pkt.seq = ++seq;
-			pkt.raw = raw;
-			//	for (int i = 0; i < 2; i++){
-			//	val[i] = raw[i];
-			//	val[i] *= 0x1p-23;
-			//	pkt.val[i] = val[i];
-			//	}
-			val = raw;
+			pkt.raw = raw[0];
+			val = raw[0];
 			val *= 0x1p-23;
 			pkt.val = val;
-			//wifi_udp_send(&pkt, sizeof(pkt));
-			printf("%ld\n", raw);
-			printf("wor");
+			printf("%d,%ld\n", ch,(long)raw[0]);
+			//printf("%ld,%ld\n", (long)raw[0], (long)raw[1]);
+	//		////wifi_udp_send(&pkt, sizeof(pkt));
 		}
-		printf("ld");
 	}
 }
 
@@ -183,17 +143,22 @@ void spi_dma_init() {
 
 void lh001_init(){
 	gpio_set_level(CS, 0);
+	spi_byte(0x06);
+	vTaskDelay(10);
 	static const u8 cmd[] = {
-        0x11,                                           
+	0x11,                                           
+	0x5E, 0x00, 0x86,
+	0x56, 0x00, 0x01,
+
         0x41, 0x00, 0x00,                               
         0x47, 0x00, 0x05,                               
         0x4A, 0x05, 0x12, 0x08, 0x03, 0x08, 0x00, 0x07, 
-	0x5E, 0x00, 0x86,
-        0x54, 0x04, 0x00, 0x00, 0x01, 0x01, 0x01,       
+        0x54, 0x04, 0x00, 0x00, 0x01, 0x05, 0x01,       
         0x10,                                           
 	};
 	for (size_t i = 0; i < sizeof(cmd); i++) {
-	    spi_byte(cmd[i]);
+		if ( i == 7 ) vTaskDelay(5);
+		spi_byte(cmd[i]);
 	}
 	gpio_set_level(START, 1);
 }
