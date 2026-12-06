@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "eeg",
-    "project_version":    "91cddbc-dirty",
+    "project_version":    "4fa2dc7-dirty",
     "project_path":       "/home/hui/MFwork/eeg/project/esp32s3/eeg",
     "idf_path":           "/home/hui/git/esp-idf",
     "build_dir":          "/home/hui/MFwork/eeg/project/esp32s3/eeg/build",

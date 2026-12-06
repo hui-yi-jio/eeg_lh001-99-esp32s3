@@ -18,7 +18,7 @@ void wifi_init()
             .ssid = "a8848",
             .password = "aaaaaaaa",
             .ssid_len = 5,
-            .channel = 13,
+            .channel = 7,
             .max_connection = 4,
             .authmode = WIFI_AUTH_WPA2_PSK,
         },
