@@ -1,2 +1,0 @@
-source /home/hui/MFwork/eeg/project/esp32s3/eeg/build/bootloader/gdbinit/symbols
-source /home/hui/MFwork/eeg/project/esp32s3/eeg/build/bootloader/gdbinit/connect

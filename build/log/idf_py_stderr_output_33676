@@ -1,2 +1,0 @@
-Command: ninja all
-ninja: error: '/home/hui/MFwork/eeg/project/esp32s3/eeg/components/spi/spi.c', needed by 'esp-idf/spi/CMakeFiles/__idf_spi.dir/spi.c.obj', missing and no known rule to make it
