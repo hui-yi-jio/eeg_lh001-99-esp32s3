@@ -47,6 +47,13 @@ static void spi_49bit(u8 rx[7]){
 }
 
 static void lh001_read(i32 chip[2]){
+	//i32 v = spi_byte(0) << 24;
+	//v = v>>8 | spi_byte(0) << 8;
+	//v |= spi_byte(0);
+	//chip[0] = v;
+	//spi_byte(0);
+	//spi_byte(0);
+	//spi_byte(0);
 	u8 rx[7] = {0};
 	spi_49bit(rx);
 	for (u8 bit = 0; bit < 24; bit++){
@@ -60,11 +67,25 @@ static void lh001_read(i32 chip[2]){
 	chip[0] = chip[0] & 0x800000? chip[0] - 0x10000000 : chip[0];
 	chip[1] = chip[1] & 0x800000? chip[1] - 0x10000000 : chip[1];
 }
-
+static volatile uint32_t drdy_count = 0;
 static void IRAM_ATTR gpio_isr_handler(void *arg)
 {
     u32 gpio_num = (u32)arg;
+    drdy_count++;
     xQueueSendFromISR(gpio_evt_queue, &gpio_num, NULL);
+}
+
+void gpio_isr_task(void *arg){
+    uint32_t last_count = 0;
+    while (1) {
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        uint32_t now = drdy_count;
+        printf("DRDY count: %lu, delta: %lu, GPIO level: %d\n",
+               (unsigned long)now,
+               (unsigned long)(now - last_count),
+               gpio_get_level(DRDY));
+        last_count = now;
+    }
 }
 
 void gpio_print_task(void *arg)
@@ -147,7 +168,7 @@ void lh001_init(){
         0x41, 0x00, 0x00,                               
         0x47, 0x00, 0x05,                               
         0x4A, 0x05, 0x12, 0x08, 0x03, 0x08, 0x00, 0x07, 
-	//0x5E, 0x00, 0x86,
+	0x5E, 0x00, 0x86,
         0x54, 0x04, 0x00, 0x00, 0x05, 0x05, 0x01,       
         0x10,                                           
 	};
