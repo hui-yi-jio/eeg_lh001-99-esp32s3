@@ -176,9 +176,9 @@
 		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/rt/cmake_install.cmake",
 		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spiffs/cmake_install.cmake",
 		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/ulp/cmake_install.cmake",
+		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/cmake_install.cmake",
 		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spi/cmake_install.cmake",
-		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/main/cmake_install.cmake",
-		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/cmake_install.cmake"
+		"/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/main/cmake_install.cmake"
 	],
 	"Parallel" : false
 }

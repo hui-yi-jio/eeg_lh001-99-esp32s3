@@ -1219,6 +1219,13 @@
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/ulp/CMakeFiles/install.dir
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/ulp/CMakeFiles/install/local.dir
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/ulp/CMakeFiles/install/strip.dir
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/__idf_wifi.dir
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/edit_cache.dir
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/rebuild_cache.dir
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/list_install_components.dir
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/install.dir
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/install/local.dir
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/install/strip.dir
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spi/CMakeFiles/__idf_spi.dir
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spi/CMakeFiles/edit_cache.dir
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spi/CMakeFiles/rebuild_cache.dir
@@ -1233,10 +1240,3 @@
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/main/CMakeFiles/install.dir
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/main/CMakeFiles/install/local.dir
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/main/CMakeFiles/install/strip.dir
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/__idf_wifi.dir
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/edit_cache.dir
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/rebuild_cache.dir
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/list_install_components.dir
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/install.dir
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/install/local.dir
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/CMakeFiles/install/strip.dir

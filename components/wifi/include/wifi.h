@@ -1,1 +1,2 @@
-void func(void);
+void wifi_init();
+void wifi_udp_send(const void *data, size_t len);

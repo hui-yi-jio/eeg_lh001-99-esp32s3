@@ -210,7 +210,8 @@
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spiffs/libspiffs.a
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/esp_adc/libesp_adc.a
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/esp_driver_i2s/libesp_driver_i2s.a
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spi/libspi.a
-/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/main/libmain.a
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/libwifi.a
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spi/libspi.a
 /home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/wifi/libwifi.a
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/main/libmain.a
+/home/hui/MFwork/eeg/project/esp32s3/eeg/build/esp-idf/spi/libspi.a
