@@ -18,7 +18,7 @@ static u8 *dma_tx_buf = NULL;
 static u8 *dma_rx_buf = NULL;
 typedef struct __attribute__((packed)) {
 	u32 seq;
-	float val[16];
+	float val[8];
 } adc_udp_pkt_t;
 
 static u8 spi_byte(u8 tx){
@@ -61,6 +61,14 @@ static void lh001_set_channel(u8 ch) {
 	esp_rom_delay_us(21);
 }
 
+static void lh001_set_diffchannel(u8 ch) {
+	gpio_set_level(CS, 0);
+	spi_byte(0x4B);                 // WREG ADCCHCON
+	spi_byte(0x00);                 // 1 register
+	spi_byte((ch << 4) | (ch + 1));     // NSEL=AINx, PSEL=RLDIN
+	gpio_set_level(CS, 1);
+	esp_rom_delay_us(21);
+}
 static void IRAM_ATTR gpio_isr_handler(void *arg)
 {
     u32 gpio_num = (u32)arg;
@@ -82,12 +90,12 @@ void gpio_print_task(void *arg)
 			if(settle < 4) continue;
 			settle = 0;
 			lh001_read(&raw[0], &raw[1]);
-			pkt.val[ch] = (float)raw[0] * 0x1p-23f;
-			pkt.val[ch + 8] = (float)raw[1] * 0x1p-23f;
-			if(!ch)
-			printf("%ld\n", (long)raw[0]);
-			ch = (ch + 1) & 0x07;
-			lh001_set_channel(ch);
+			pkt.val[ch>>1] = (float)raw[0] * 0x1p-23f;
+			pkt.val[(ch>>1) + 4] = (float)raw[1] * 0x1p-23f;
+			//if(!ch)
+			//printf("%ld\n", (long)raw[0]);
+			ch = (ch + 2) & 0x06;
+			lh001_set_diffchannel(ch);
 			if(!ch) {
 			pkt.seq = ++seq;
 			wifi_udp_send(&pkt, sizeof(pkt));
@@ -115,7 +123,7 @@ void gpio_init(){
 		.intr_type = GPIO_INTR_NEGEDGE,
 	};
 	gpio_config(&in_conf);
-	gpio_evt_queue = xQueueCreate(10, sizeof(uint32_t));
+	gpio_evt_queue = xQueueCreate(256, sizeof(uint32_t));
 	gpio_install_isr_service(0);
 	gpio_isr_handler_add(DRDY, gpio_isr_handler, (void*)DRDY);
 }
@@ -150,9 +158,8 @@ void lh001_init(){
 
         0x41, 0x00, 0x05,                               
         0x47, 0x00, 0x05,                               
-        0x4A, 0x05, 0x12, 0x08, 0x03, 0x08, 0x00, 0x07, 
-        0x54, 0x04, 0x00, 0x00, 0x01, 0x05, 0x01,       
-        0x10,                                           
+        0x4A, 0x05, 0x12, 0x01, 0x03, 0x08, 0x00, 0x07, 
+        0x54, 0x04, 0x00, 0x04, 0x01, 0x05, 0x01,       
 	};
 	for (size_t i = 0; i < sizeof(cmd); i++) {
 		if ( i == 7 ) vTaskDelay(5);
