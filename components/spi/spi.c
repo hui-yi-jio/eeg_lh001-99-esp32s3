@@ -18,8 +18,7 @@ static u8 *dma_tx_buf = NULL;
 static u8 *dma_rx_buf = NULL;
 typedef struct __attribute__((packed)) {
 	u32 seq;
-	i32 raw;
-	float val;
+	float val[16];
 } adc_udp_pkt_t;
 
 static u8 spi_byte(u8 tx){
@@ -77,23 +76,20 @@ void gpio_print_task(void *arg)
 	while (1) {
 		if (xQueueReceive(gpio_evt_queue, &io_num, portMAX_DELAY)) {
 			i32 raw[2];
-			float val;
 			settle++;
-			if(settle < 3) continue;
+			if(settle < 4) continue;
 			settle = 0;
 			lh001_read(&raw[0], &raw[1]);
-			pkt.seq = ++seq;
-			pkt.raw = raw[0];
-			val = raw[0];
-			val *= 0x1p-23;
-			pkt.val = val;
-			if(ch == 0)
-			printf("%ld\n", (long)raw[0]);
-			//printf("%d,%ld\n", ch,(long)raw[0]);
+			pkt.val[ch] = (float)raw[0] * 0x1p-23f;
+			pkt.val[ch + 8] = (float)raw[1] * 0x1p-23f;
+			//if(!ch)
+			//printf("%ld\n", (long)raw[0]);
 			ch = (ch + 1) & 0x07;
 			lh001_set_channel(ch);
-			//printf("%ld,%ld\n", (long)raw[0], (long)raw[1]);
-	//		////wifi_udp_send(&pkt, sizeof(pkt));
+			if(!ch) {
+			pkt.seq = ++seq;
+			wifi_udp_send(&pkt, sizeof(pkt));
+			}
 		}
 	}
 }
@@ -131,7 +127,6 @@ void spi_dma_init() {
 	    .quadhd_io_num = -1,
 	    .max_transfer_sz = 256,
 	};
-	//spi_bus_initialize(SPI2_HOST, &buscfg, SPI_DMA_CH_AUTO);
 	spi_bus_initialize(SPI2_HOST, &buscfg, SPI_DMA_DISABLED);
 	spi_device_interface_config_t devcfg = {
 	    .clock_speed_hz = 4000000,
@@ -140,10 +135,6 @@ void spi_dma_init() {
 	    .queue_size = 1,
 	};
 	spi_bus_add_device(SPI2_HOST, &devcfg, &spi_handle);
-	//dma_tx_buf = spi_bus_dma_memory_alloc(SPI2_HOST, LH001_FRAM_BYTE, 0);
-	//dma_rx_buf = spi_bus_dma_memory_alloc(SPI2_HOST, LH001_FRAM_BYTE, 0);
-	//memset(dma_rx_buf, 0x00, LH001_FRAM_BYTE);
-	//memset(dma_tx_buf, 0x00, LH001_FRAM_BYTE);
 }
 
 void lh001_init(){
