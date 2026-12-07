@@ -48,6 +48,7 @@ static void lh001_read(i32 *a, i32 *b) {
 	gpio_set_level(CS, 0);
 	spi_device_polling_transmit(spi_handle, &t);
 	gpio_set_level(CS, 1);
+	esp_rom_delay_us(1);
 	*a = sign24(((u32)rx[1] << 16) | ((u32)rx[2] << 8) | rx[3]);
 	*b = sign24(((u32)rx[4] << 16) | ((u32)rx[5] << 8) | rx[6]);
 }
@@ -57,6 +58,7 @@ static void lh001_set_channel(u8 ch) {
 	spi_byte(0x00);                 // 1 register
 	spi_byte((ch << 4) | 0x08);     // NSEL=AINx, PSEL=RLDIN
 	gpio_set_level(CS, 1);
+	esp_rom_delay_us(21);
 }
 
 static void IRAM_ATTR gpio_isr_handler(void *arg)
@@ -82,8 +84,8 @@ void gpio_print_task(void *arg)
 			lh001_read(&raw[0], &raw[1]);
 			pkt.val[ch] = (float)raw[0] * 0x1p-23f;
 			pkt.val[ch + 8] = (float)raw[1] * 0x1p-23f;
-			//if(!ch)
-			//printf("%ld\n", (long)raw[0]);
+			if(!ch)
+			printf("%ld\n", (long)raw[0]);
 			ch = (ch + 1) & 0x07;
 			lh001_set_channel(ch);
 			if(!ch) {
