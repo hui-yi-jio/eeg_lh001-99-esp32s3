@@ -14,8 +14,6 @@
 #define CS    14
 static spi_device_handle_t spi_handle;
 static QueueHandle_t gpio_evt_queue = NULL;
-static u8 *dma_tx_buf = NULL;
-static u8 *dma_rx_buf = NULL;
 typedef struct __attribute__((packed)) {
 	u32 seq;
 	float val[8];
@@ -52,14 +50,14 @@ static void lh001_read(i32 *a, i32 *b) {
 	*a = sign24(((u32)rx[1] << 16) | ((u32)rx[2] << 8) | rx[3]);
 	*b = sign24(((u32)rx[4] << 16) | ((u32)rx[5] << 8) | rx[6]);
 }
-static void lh001_set_channel(u8 ch) {
-	gpio_set_level(CS, 0);
-	spi_byte(0x4B);                 // WREG ADCCHCON
-	spi_byte(0x00);                 // 1 register
-	spi_byte((ch << 4) | 0x08);     // NSEL=AINx, PSEL=RLDIN
-	gpio_set_level(CS, 1);
-	esp_rom_delay_us(21);
-}
+//static void lh001_set_channel(u8 ch) {
+//	gpio_set_level(CS, 0);
+//	spi_byte(0x4B);                 // WREG ADCCHCON
+//	spi_byte(0x00);                 // 1 register
+//	spi_byte((ch << 4) | 0x08);     // NSEL=AINx, PSEL=RLDIN
+//	gpio_set_level(CS, 1);
+//	esp_rom_delay_us(21);
+//}
 
 static void lh001_set_diffchannel(u8 ch) {
 	gpio_set_level(CS, 0);
