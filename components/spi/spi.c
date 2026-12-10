@@ -52,10 +52,15 @@ static void lh001_read(i32 *a, i32 *b) {
 	*b = sign24(((u32)rx[4] << 16) | ((u32)rx[5] << 8) | rx[6]);
 }
 static void lh001_set_channel(u8 ch) {
+	u8 tx[3] = {0x4B, 0x00, (ch << 4) | 0x08};
+	spi_transaction_t t ={
+		.length = 56,
+		.rxlength = 0,
+		.tx_buffer = tx,
+		.rx_buffer = 0,
+	};
 	gpio_set_level(CS, 0);
-	spi_byte(0x4B);                 // WREG ADCCHCON
-	spi_byte(0x00);                 // 1 register
-	spi_byte((ch << 4) | 0x08);     // NSEL=AINx, PSEL=RLDIN
+	spi_device_polling_transmit(spi_handle, &t);
 	gpio_set_level(CS, 1);
 }
 
